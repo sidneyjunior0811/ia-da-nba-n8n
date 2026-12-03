@@ -115,6 +115,12 @@ ia-da-nba-n8n/
 ├── database/
 └── machine-learning/
 ```
+## Dashboard Preview
+
+The Power BI dashboard provides an overview of NBA games, predictions, results, standings, and team statistics.
+
+**Power BI file:** [Open the dashboard folder](power-bi/)
+
 
 ## Project Highlights
 

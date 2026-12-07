@@ -115,13 +115,6 @@ ia-da-nba-n8n/
 ├── database/
 └── machine-learning/
 ```
-## Dashboard Preview
-
-The Power BI dashboard provides an overview of NBA games, predictions, results, standings, and team statistics.
-
-**Power BI file:** [Open the dashboard folder](power-bi/)
-
-
 ## Project Highlights
 
 - Automated NBA data pipelines using n8n.
@@ -131,4 +124,21 @@ The Power BI dashboard provides an overview of NBA games, predictions, results, 
 - NBA score prediction using XGBoost.
 - Interactive Power BI dashboard.
 
+## Dashboard Preview
+
+The Power BI dashboard provides an overview of NBA games, predictions, results, standings, and team statistics.
+
+**Power BI file:** [Open the dashboard folder](power-bi/)
+
 **Personal portfolio project focused on Data Analytics, Data Automation, Machine Learning, and Artificial Intelligence.**
+
+
+## Telegram AI Agent
+
+The AI Agent allows users to interact with NBA data through Telegram, using Google Gemini and SQL Server.
+
+## n8n Workflow Automation
+
+Automated workflows handle NBA data collection, processing, and database updates.
+
+

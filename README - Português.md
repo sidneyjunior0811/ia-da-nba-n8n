@@ -133,9 +133,11 @@ O dashboard desenvolvido no Power BI apresenta uma visão geral dos jogos da NBA
 
 **Arquivo Power BI:** [Acessar a pasta do dashboard](power-bi/)
 
-## Agente de IA no Telegram
+## Demonstração do Agente de IA
 
-O agente permite consultar informações da NBA pelo Telegram, integrando Google Gemini e SQL Server.
+Assista à demonstração do agente de IA da NBA funcionando pelo Telegram, integrado ao Google Gemini e SQL Server.
+
+[Assistir à demonstração do AI Agent](docs/images/telegram-ai-agent-demo.mp4)
 
 ## Automação com n8n
 

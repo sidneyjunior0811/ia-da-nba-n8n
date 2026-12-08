@@ -116,12 +116,6 @@ ia-da-nba-n8n/
 └── machine-learning/
 ```
 
-## Visualização do Dashboard
-
-O dashboard desenvolvido no Power BI apresenta uma visão geral dos jogos da NBA, previsões, resultados, classificação e estatísticas das equipes.
-
-**Arquivo Power BI:** [Acessar a pasta do dashboard](power-bi/)
-
 ## Principais Entregas
 
 - Pipelines automatizados de dados da NBA utilizando n8n.
@@ -132,3 +126,17 @@ O dashboard desenvolvido no Power BI apresenta uma visão geral dos jogos da NBA
 - Dashboard interativo desenvolvido no Power BI.
 
 **Projeto de portfólio pessoal com foco em Data Analytics, Automação de Dados, Machine Learning e Inteligência Artificial.**
+
+## Visualização do Dashboard
+
+O dashboard desenvolvido no Power BI apresenta uma visão geral dos jogos da NBA, previsões, resultados, classificação e estatísticas das equipes.
+
+**Arquivo Power BI:** [Acessar a pasta do dashboard](power-bi/)
+
+## Agente de IA no Telegram
+
+O agente permite consultar informações da NBA pelo Telegram, integrando Google Gemini e SQL Server.
+
+## Automação com n8n
+
+Os workflows automatizam a coleta, o processamento e a atualização dos dados da NBA.

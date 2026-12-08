@@ -139,6 +139,21 @@ Assista à demonstração do agente de IA da NBA funcionando pelo Telegram, inte
 
 [Assistir à demonstração do AI Agent](docs/images/telegram-ai-agent-demo.mp4)
 
-## Automação com n8n
+## Workflows n8n
 
-Os workflows automatizam a coleta, o processamento e a atualização dos dados da NBA.
+As imagens abaixo apresentam os workflows de automação desenvolvidos com n8n para coleta e processamento de dados da NBA, integração com o banco de dados e funcionamento do Agente de IA no Telegram.
+
+### TB_DADOS_JOGOS
+![TB_DADOS_JOGOS](docs/images/n8n_images/TB_DADOS_JOGOS.png)
+
+### TB_JOGOS_HOJE
+![TB_JOGOS_HOJE](docs/images/n8n_images/TB_JOGOS_HOJE.png)
+
+### TB_NBA_ESTATISTICA
+![TB_NBA_ESTATISTICA](docs/images/n8n_images/TB_NBA_ESTATISTICA.png)
+
+### TB_CLASSIFICACAO
+![TB_CLASSIFICACAO](docs/images/n8n_images/TB_CLASSIFICACAO.png)
+
+### Agente de IA
+![Agente de IA](docs/images/n8n_images/AGENT.png)

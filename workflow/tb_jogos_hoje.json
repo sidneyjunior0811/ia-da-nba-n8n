@@ -1,0 +1,444 @@
+{
+  "name": "tb_jogos_hoje",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [-1344, -176],
+      "id": "2a06a973-1d4a-4ce6-b7d0-5afaf542ba1c",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT GAME_ID FROM tb_jogos_hoje",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [-1120, -176],
+      "id": "c78a4b57-fd6d-4d48-b47e-77409643c59a",
+      "name": "Microsoft SQL2"
+    },
+    {
+      "parameters": {
+        "table": "tb_jogos_hoje",
+        "columns": "GAME_ID, GAME_DATE, GAME_STATUS, SEASON, LIVE_PERIOD, LIVE_PC_TIME, ARENA_NAME, TEAM_HOME, HOME_ABBREVIATION, TEAM_AWAY, AWAY_ABBREVIATION, HOME_SCORE, AWAY_SCORE"
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [-192, -48],
+      "id": "2b45d8fd-ad09-4af6-b40f-97721464cf28",
+      "name": "Microsoft SQL1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "GAME_ID, GAME_ID",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [-528, -224],
+      "id": "058f277b-93a7-4a9e-9449-61e96b3a2944",
+      "name": "Insert"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "GAME_ID, GAME_ID",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [-528, -384],
+      "id": "e1d0a9b7-3968-4507-9ef7-3d467dd81716",
+      "name": "Update"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": "tb_jogos_hoje",
+        "updateKey": "GAME_ID",
+        "columns": "GAME_DATE,GAME_STATUS,SEASON,LIVE_PERIOD,LIVE_PC_TIME,ARENA_NAME,TEAM_HOME,HOME_ABBREVIATION,TEAM_AWAY,AWAY_ABBREVIATION,HOME_SCORE,AWAY_SCORE"
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [-192, -208],
+      "id": "fdf86a13-a1dc-4eef-aaad-815239767eff",
+      "name": "Microsoft SQL3"
+    },
+    {
+      "parameters": {
+        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "dates",
+              "value": "={{ $now.setZone('America/Sao_Paulo').minus({ days: 1 }).toFormat('yyyyMMdd') }}"
+            },
+            {
+              "name": "LeagueID",
+              "value": "00"
+            },
+            {
+              "name": "DayOffset",
+              "value": "0"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Referer",
+              "value": "https://www.nba.com/"
+            },
+            {
+              "name": "Origin",
+              "value": "https://www.nba.com"
+            },
+            {
+              "name": "x-nba-stats-origin",
+              "value": "stats"
+            },
+            {
+              "name": "x-nba-stats-token",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [-1216, -400],
+      "id": "3210a4a9-6729-41cf-b745-81cbc13677d7",
+      "name": "Ontem"
+    },
+    {
+      "parameters": {
+        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "dates",
+              "value": "={{ $now.setZone('America/Sao_Paulo').toFormat('yyyyMMdd') }}"
+            },
+            {
+              "name": "LeagueID",
+              "value": "00"
+            },
+            {
+              "name": "DayOffset",
+              "value": "0"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Referer",
+              "value": "https://www.nba.com/"
+            },
+            {
+              "name": "Origin",
+              "value": "https://www.nba.com"
+            },
+            {
+              "name": "x-nba-stats-origin",
+              "value": "stats"
+            },
+            {
+              "name": "x-nba-stats-token",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [-1216, 48],
+      "id": "906bf472-2c08-4c8e-a21a-d8526fa1ec6e",
+      "name": "Hoje"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst todosOsJogos = $input.all();\n\nconst jogosUnicos = new Map();\n\nfor (const item of todosOsJogos) {\n  const jogo = item.json;\n\n  const gameId = jogo.GAME_ID ?? jogo.id;\n\n  if (gameId !== undefined && gameId !== null && gameId !== '') {\n    const chave = String(gameId);\n\n    if (!jogosUnicos.has(chave)) {\n      jogosUnicos.set(chave, item);\n    }\n  } else {\n    jogosUnicos.set(`sem_id_${jogosUnicos.size}`, item);\n  }\n}\n\nreturn [...jogosUnicos.values()];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1040, -400],
+      "id": "5c7192a1-5eba-4c7a-a2cc-175dfccd5701",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\nconst jogosUnicos = new Map();\n\nfor (const item of items) {\n  const data = item.json;\n  const events = Array.isArray(data.events) ? data.events : [data];\n\n  for (const event of events) {\n    if (!event?.id || !event.competitions?.length) continue;\n\n    const competition = event.competitions[0];\n    const teams = competition.competitors || [];\n\n    const home = teams.find(t => t.homeAway === 'home');\n    const away = teams.find(t => t.homeAway === 'away');\n\n    if (!home || !away) continue;\n\n    const status = event.status?.type || {};\n\n    // Converte UTC para horário de Brasília (UTC-3)\n    const gameDate = event.date\n      ? new Date(\n          new Date(event.date).getTime() - 3 * 60 * 60 * 1000\n        ).toISOString().slice(0, 19).replace('T', ' ')\n      : null;\n\n    const jogo = {\n      GAME_ID: String(event.id),\n      GAME_DATE: gameDate,\n      GAME_STATUS: status.description ?? status.detail ?? null,\n      SEASON: event.season?.year ?? null,\n      LIVE_PERIOD: event.status?.period ?? 0,\n      LIVE_PC_TIME: event.status?.displayClock ?? null,\n      ARENA_NAME: competition.venue?.fullName ?? null,\n\n      TEAM_HOME: home.team?.displayName ?? null,\n      HOME_ABBREVIATION: home.team?.abbreviation ?? null,\n\n      TEAM_AWAY: away.team?.displayName ?? null,\n      AWAY_ABBREVIATION: away.team?.abbreviation ?? null,\n\n      HOME_SCORE: home.score == null\n        ? null\n        : Number(home.score),\n\n      AWAY_SCORE: away.score == null\n        ? null\n        : Number(away.score)\n    };\n\n    // Usa o ID do evento ESPN para evitar duplicidades\n    const gameId = jogo.GAME_ID;\n\n    // Se o evento já existe, mantém a versão mais recente processada\n    jogosUnicos.set(gameId, { json: jogo });\n  }\n}\n\noutput.push(...jogosUnicos.values());\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-896, -400],
+      "id": "e1a8c0ca-a14f-434d-a08d-c91419355acb",
+      "name": "Bases Unificadas"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "GAME_ID, GAME_ID",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [-528, 64],
+      "id": "348e866f-860d-41d8-8000-76c7dab8bef2",
+      "name": "Insert1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "GAME_ID, GAME_ID",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [-528, -80],
+      "id": "8902098a-a494-4138-b8f1-330f490756de",
+      "name": "Update1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst todosOsJogos = $input.all();\n\nconst jogosUnicos = new Map();\n\nfor (const item of todosOsJogos) {\n  const jogo = item.json;\n\n  const gameId = jogo.GAME_ID ?? jogo.id;\n\n  if (gameId !== undefined && gameId !== null && gameId !== '') {\n    const chave = String(gameId);\n\n    if (!jogosUnicos.has(chave)) {\n      jogosUnicos.set(chave, item);\n    }\n  } else {\n    jogosUnicos.set(`sem_id_${jogosUnicos.size}`, item);\n  }\n}\n\nreturn [...jogosUnicos.values()];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-1040, 48],
+      "id": "725f727b-27ae-482a-8ff6-a5c687ed2c57",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\nconst jogosUnicos = new Map();\n\nfor (const item of items) {\n  const data = item.json;\n  const events = Array.isArray(data.events) ? data.events : [data];\n\n  for (const event of events) {\n    if (!event?.id || !event.competitions?.length) continue;\n\n    const competition = event.competitions[0];\n    const teams = competition.competitors || [];\n\n    const home = teams.find(t => t.homeAway === 'home');\n    const away = teams.find(t => t.homeAway === 'away');\n\n    if (!home || !away) continue;\n\n    const status = event.status?.type || {};\n\n    // Converte UTC para horário de Brasília (UTC-3)\n    const gameDate = event.date\n      ? new Date(\n          new Date(event.date).getTime() - 3 * 60 * 60 * 1000\n        ).toISOString().slice(0, 19).replace('T', ' ')\n      : null;\n\n    const jogo = {\n      GAME_ID: String(event.id),\n      GAME_DATE: gameDate,\n      GAME_STATUS: status.description ?? status.detail ?? null,\n      SEASON: event.season?.year ?? null,\n      LIVE_PERIOD: event.status?.period ?? 0,\n      LIVE_PC_TIME: event.status?.displayClock ?? null,\n      ARENA_NAME: competition.venue?.fullName ?? null,\n\n      TEAM_HOME: home.team?.displayName ?? null,\n      HOME_ABBREVIATION: home.team?.abbreviation ?? null,\n\n      TEAM_AWAY: away.team?.displayName ?? null,\n      AWAY_ABBREVIATION: away.team?.abbreviation ?? null,\n\n      HOME_SCORE: home.score == null\n        ? null\n        : Number(home.score),\n\n      AWAY_SCORE: away.score == null\n        ? null\n        : Number(away.score)\n    };\n\n    // Usa o ID do evento ESPN para evitar duplicidades\n    const gameId = jogo.GAME_ID;\n\n    // Se o evento já existe, mantém a versão mais recente processada\n    jogosUnicos.set(gameId, { json: jogo });\n  }\n}\n\noutput.push(...jogosUnicos.values());\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-880, 48],
+      "id": "c5126aa4-1410-4fe5-a1d8-613a4b9cfb11",
+      "name": "Bases Unificadas1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Ontem",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Microsoft SQL2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Hoje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft SQL1": {
+      "main": [
+        []
+      ]
+    },
+    "Microsoft SQL2": {
+      "main": [
+        [
+          {
+            "node": "Update",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Insert",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Update1",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Insert1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Insert": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft SQL3": {
+      "main": [
+        []
+      ]
+    },
+    "Ontem": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hoje": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Bases Unificadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bases Unificadas": {
+      "main": [
+        [
+          {
+            "node": "Update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Bases Unificadas1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bases Unificadas1": {
+      "main": [
+        [
+          {
+            "node": "Update1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update1": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert1": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

@@ -1,0 +1,269 @@
+{
+  "name": "tb_classificacao",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -688,
+        -240
+      ],
+      "id": "e2d6d5a5-b3f4-4096-b618-a8a3e5fc8264",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "url": "https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "region",
+              "value": "us"
+            },
+            {
+              "name": "lang",
+              "value": "en"
+            },
+            {
+              "name": "contentorigin",
+              "value": "espn"
+            },
+            {
+              "name": "type",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -496,
+        -240
+      ],
+      "id": "a7feb86d-db1b-4bf5-b284-a41079b411db",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": "tb_classificacao",
+        "updateKey": "TIME",
+        "columns": "CONFERENCIA, PERCENTUAL_VITORIAS, PONTOS_SOFRIDOS, PONTOS_FEITOS, DIFERENCA_JOGOS_LIDER, VITORIAS, DERROTAS, JOGOS_CASA, JOGOS_FORA, CONFRONTO_DIVISAO, CONFRONTO_CONFERENCIA, LOGO, DIVISAO"
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -240
+      ],
+      "id": "411e23fa-47cf-487c-ac0e-fda812af0915",
+      "name": "Microsoft SQL1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT TIME FROM tb_classificacao",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [
+        -496,
+        -80
+      ],
+      "id": "e1639807-68c1-4cd6-b8b4-7d0ba8ba1b88",
+      "name": "Microsoft SQL2",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "TIME, TIME",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        112,
+        -240
+      ],
+      "id": "b044fd87-6a71-41c2-9a5d-32868b135a8f",
+      "name": "Update"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "TIME, TIME",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        112,
+        -64
+      ],
+      "id": "0f23c467-2334-4839-951d-2ee781c854b4",
+      "name": "Insert"
+    },
+    {
+      "parameters": {
+        "table": "tb_classificacao",
+        "columns": "TIME, CONFERENCIA, PERCENTUAL_VITORIAS, PONTOS_SOFRIDOS, PONTOS_FEITOS, DIFERENCA_JOGOS_LIDER, VITORIAS, DERROTAS, JOGOS_CASA, JOGOS_FORA, CONFRONTO_DIVISAO, CONFRONTO_CONFERENCIA, LOGO, DIVISAO"
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -64
+      ],
+      "id": "e9688b62-1bc2-4883-91fa-e32f237841f1",
+      "name": "Microsoft SQL3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const resposta = $input.first().json;\n\nconst tabelaClassificacao = [];\n\nfunction obterEstatistica(stats, nome, propriedade = 'value') {\n    const estatistica = stats.find(item => item.name === nome);\n    return estatistica?.[propriedade] ?? null;\n}\n\nif (!resposta.children || !Array.isArray(resposta.children)) {\n    throw new Error('A resposta da ESPN não contém as conferências esperadas.');\n}\n\nfor (const conferencia of resposta.children) {\n\n    const entradas = conferencia.standings?.entries ?? [];\n\n    for (const entrada of entradas) {\n\n        const time = entrada.team ?? {};\n        const stats = entrada.stats ?? [];\n\n        const estatisticas = {};\n\n        for (const stat of stats) {\n            estatisticas[stat.name] = stat;\n        }\n\n        const logoTime = time.logos?.find(logo => logo.href)?.href ?? null;\n\n        tabelaClassificacao.push({\n            TIME: time.displayName ?? null,\n\n            CONFERENCIA: conferencia.name ?? null,\n\n            PERCENTUAL_VITORIAS:\n                estatisticas.winPercent?.value ?? null,\n\n            PONTOS_SOFRIDOS:\n                estatisticas.avgPointsAgainst?.value ?? null,\n\n            PONTOS_FEITOS:\n                estatisticas.avgPointsFor?.value ?? null,\n\n            DIFERENCA_JOGOS_LIDER:\n                estatisticas.gamesBehind?.value ?? null,\n\n            VITORIAS:\n                estatisticas.wins?.value ?? null,\n\n            DERROTAS:\n                estatisticas.losses?.value ?? null,\n\n            JOGOS_CASA:\n                estatisticas.Home?.summary ?? null,\n\n            JOGOS_FORA:\n                estatisticas.Road?.summary ?? null,\n\n            CONFRONTO_DIVISAO:\n                estatisticas['vs. Div.']?.summary ?? null,\n\n            CONFRONTO_CONFERENCIA:\n                estatisticas['vs. Conf.']?.summary ?? null,\n\n            LOGO: logoTime\n        });\n    }\n}\n\nreturn tabelaClassificacao.map(time => ({\n    json: time\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -240
+      ],
+      "id": "242a2d05-e5e0-420e-b2e3-37481ed5192d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst times = $input.all();\n\nconst divisoes = {\n    \"Atlantic\": \"Atlântica\",\n    \"Central\": \"Central\",\n    \"Southeast\": \"Sudeste\",\n    \"Northwest\": \"Noroeste\",\n    \"Pacific\": \"Pacífico\",\n    \"Southwest\": \"Sudoeste\"\n};\n\nreturn times.map(item => {\n\n    const dados = item.json;\n\n    let conferencia = dados.CONFERENCIA;\n\n    if (conferencia === \"Eastern Conference\") {\n        conferencia = \"Leste\";\n    } else if (conferencia === \"Western Conference\") {\n        conferencia = \"Oeste\";\n    }\n\n    // Identificar divisão pelo nome da equipe\n    const equipes = {\n        \"Atlântica\": [\n            \"Boston Celtics\",\n            \"Brooklyn Nets\",\n            \"New York Knicks\",\n            \"Philadelphia 76ers\",\n            \"Toronto Raptors\"\n        ],\n        \"Central\": [\n            \"Chicago Bulls\",\n            \"Cleveland Cavaliers\",\n            \"Detroit Pistons\",\n            \"Indiana Pacers\",\n            \"Milwaukee Bucks\"\n        ],\n        \"Sudeste\": [\n            \"Atlanta Hawks\",\n            \"Charlotte Hornets\",\n            \"Miami Heat\",\n            \"Orlando Magic\",\n            \"Washington Wizards\"\n        ],\n        \"Noroeste\": [\n            \"Denver Nuggets\",\n            \"Minnesota Timberwolves\",\n            \"Oklahoma City Thunder\",\n            \"Portland Trail Blazers\",\n            \"Utah Jazz\"\n        ],\n        \"Pacífico\": [\n            \"Golden State Warriors\",\n            \"LA Clippers\",\n            \"Los Angeles Lakers\",\n            \"Phoenix Suns\",\n            \"Sacramento Kings\"\n        ],\n        \"Sudoeste\": [\n            \"Dallas Mavericks\",\n            \"Houston Rockets\",\n            \"Memphis Grizzlies\",\n            \"New Orleans Pelicans\",\n            \"San Antonio Spurs\"\n        ]\n    };\n\n    let divisao = null;\n\n    for (const [nomeDivisao, timesDaDivisao] of Object.entries(equipes)) {\n        if (timesDaDivisao.includes(dados.TIME)) {\n            divisao = nomeDivisao;\n            break;\n        }\n    }\n\n    return {\n        json: {\n            ...dados,\n            CONFERENCIA: conferencia,\n            DIVISAO: divisao\n        }\n    };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        -240
+      ],
+      "id": "f47810fe-2650-4cde-bf41-710e64d05366",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Microsoft SQL2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft SQL2": {
+      "main": [
+        [
+          {
+            "node": "Update",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Insert",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Microsoft SQL1": {
+      "main": [
+        []
+      ]
+    },
+    "Update": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

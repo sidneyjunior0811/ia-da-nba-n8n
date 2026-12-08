@@ -1,0 +1,262 @@
+{
+  "name": "TB_DADOS_JOGOS",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1280,
+        -144
+      ],
+      "id": "da47c205-7060-4706-8285-5f63b33d24cd",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT CHAVE_COMPOSTA FROM tb_dados_jogos",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [
+        -688,
+        16
+      ],
+      "id": "55d7c15e-99e1-4675-9a94-b04b8c2a124b",
+      "name": "Microsoft SQL1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": "TB_DADOS_JOGOS",
+        "updateKey": "GAME_ID",
+        "columns": "GAME_DATE, STATUS, STATUS_STATE, PERIOD, TIME, POSTSEASON, POSTPONED, DATETIME, VISITOR_SCORE, HOME_Q1, HOME_Q2, HOME_Q3, HOME_Q4, HOME_OT1, HOME_OT2, HOME_OT3, VISITOR_Q1, VISITOR_Q2, VISITOR_Q3, VISITOR_Q4, VISITOR_OT1, VISITOR_OT2, VISITOR_OT3, HOME_TIMEOUTS_REMAINING, VISITOR_TIMEOUTS_REMAINING, HOME_IN_BONUS, VISITOR_IN_BONUS, IST_STAGE"
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        -208
+      ],
+      "id": "2bbd3a1c-1d1d-46ec-bb67-efbda8907da9",
+      "name": "Microsoft SQL2"
+    },
+    {
+      "parameters": {
+        "table": "tb_dados_jogos",
+        "columns": "GAME_ID, GAME_DATE, CHAVE_COMPOSTA, SEASON, STATUS, STATUS_STATE, PERIOD, TIME, POSTSEASON, POSTPONED, DATETIME, HOME_TEAM_ID, HOME_CONFERENCE, HOME_DIVISION, HOME_CITY, HOME_TEAM, HOME_FULL_NAME, HOME_ABBREVIATION, VISITOR_TEAM_ID, VISITOR_CONFERENCE, VISITOR_DIVISION, VISITOR_CITY, VISITOR_TEAM, VISITOR_FULL_NAME, VISITOR_ABBREVIATION, HOME_SCORE, VISITOR_SCORE, HOME_Q1, HOME_Q2, HOME_Q3, HOME_Q4, HOME_OT1, HOME_OT2, HOME_OT3, VISITOR_Q1, VISITOR_Q2, VISITOR_Q3, VISITOR_Q4, VISITOR_OT1, VISITOR_OT2, VISITOR_OT3, HOME_TIMEOUTS_REMAINING, VISITOR_TIMEOUTS_REMAINING, HOME_IN_BONUS, VISITOR_IN_BONUS, IST_STAGE, _source"
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        16
+      ],
+      "id": "03b10b55-28e6-46cf-a024-122de42ad06c",
+      "name": "Microsoft SQL3"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "CHAVE_COMPOSTA, CHAVE_COMPOSTA",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -304,
+        16
+      ],
+      "id": "f37f54a3-517e-475b-8ae8-4aa958c9b150",
+      "name": "Insert"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "CHAVE_COMPOSTA, CHAVE_COMPOSTA",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -304,
+        -208
+      ],
+      "id": "184ebee1-0f2f-430c-8b95-bb5442b081d5",
+      "name": "Update"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.balldontlie.io/v1/games?seasons[]={{ $json.SEASON }}&dates[]={{ $json.DATA_ONTEM }}&dates[]={{ $json.DATA_HOJE }}&dates[]={{ $json.DATA_AMANHA }}&per_page=100",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "seasons[]",
+              "value": "={{$json.SEASON}}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_BALLDONTLIE_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -912,
+        -192
+      ],
+      "id": "694db692-5728-4fb7-887a-66e4a88aeb17",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const agora = new Date();\n\nconst dataBrasil = new Intl.DateTimeFormat('en-CA', {\n  timeZone: 'America/Sao_Paulo',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit'\n}).format(agora);\n\nconst [ano, mes, dia] = dataBrasil.split('-').map(Number);\n\n// Temporada da NBA\nconst SEASON = mes >= 10 ? ano : ano - 1;\n\n// Utiliza meio-dia UTC para evitar problemas de mudança de data\nconst dataBase = new Date(`${dataBrasil}T12:00:00Z`);\n\nconst dataOntem = new Date(dataBase);\ndataOntem.setUTCDate(dataOntem.getUTCDate() - 1);\n\nconst dataAmanha = new Date(dataBase);\ndataAmanha.setUTCDate(dataAmanha.getUTCDate() + 1);\n\nconst formatarData = (data) => data.toISOString().slice(0, 10);\n\nreturn [\n  {\n    json: {\n      SEASON,\n      DATA_ONTEM: formatarData(dataOntem),\n      DATA_HOJE: dataBrasil,\n      DATA_AMANHA: formatarData(dataAmanha)\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1088,
+        -192
+      ],
+      "id": "92563648-7d39-4d6c-b3b5-d5e1bb200f52",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const jogos = $json.data || [];\n\nreturn jogos.map(jogo => {\n  const home = jogo.home_team || {};\n  const visitor = jogo.visitor_team || {};\n\n  // Criando a chave composta (GAME_ID + GAME_DATE)\n  // Usamos o operador ?? para evitar erro caso algum venha nulo\n  const gameId = jogo.id != null ? Number(jogo.id) : null;\n  const gameDate = jogo.date ?? null;\n  const chaveComposta = `${gameId}_${gameDate}`;\n\n  return {\n    json: {\n      // Identificação do jogo\n      GAME_ID: gameId,\n      GAME_DATE: gameDate,\n      \n      // NOVA COLUNA AQUI\n      CHAVE_COMPOSTA: chaveComposta,\n\n      SEASON: jogo.season ?? null,\n\n      // Status\n      STATUS: jogo.status ?? null,\n      STATUS_STATE: jogo.status_state ?? null,\n      PERIOD: jogo.period ?? null,\n      TIME: jogo.time ?? null,\n\n      // Situação do jogo\n      POSTSEASON: jogo.postseason ?? null,\n      POSTPONED: jogo.postponed ?? null,\n      DATETIME: jogo.datetime ?? null,\n\n      // Time mandante\n      HOME_TEAM_ID: home.id ?? null,\n      HOME_CONFERENCE: home.conference ?? null,\n      HOME_DIVISION: home.division ?? null,\n      HOME_CITY: home.city ?? null,\n      HOME_TEAM: home.name ?? null,\n      HOME_FULL_NAME: home.full_name ?? null,\n      HOME_ABBREVIATION: home.abbreviation ?? null,\n\n      // Time visitante\n      VISITOR_TEAM_ID: visitor.id ?? null,\n      VISITOR_CONFERENCE: visitor.conference ?? null,\n      VISITOR_DIVISION: visitor.division ?? null,\n      VISITOR_CITY: visitor.city ?? null,\n      VISITOR_TEAM: visitor.name ?? null,\n      VISITOR_FULL_NAME: visitor.full_name ?? null,\n      VISITOR_ABBREVIATION: visitor.abbreviation ?? null,\n\n      // Placar\n      HOME_SCORE: jogo.home_team_score ?? null,\n      VISITOR_SCORE: jogo.visitor_team_score ?? null,\n\n      // Pontuação por período - mandante\n      HOME_Q1: jogo.home_q1 ?? null,\n      HOME_Q2: jogo.home_q2 ?? null,\n      HOME_Q3: jogo.home_q3 ?? null,\n      HOME_Q4: jogo.home_q4 ?? null,\n\n      // Overtime - mandante\n      HOME_OT1: jogo.home_ot1 ?? null,\n      HOME_OT2: jogo.home_ot2 ?? null,\n      HOME_OT3: jogo.home_ot3 ?? null,\n\n      // Pontuação por período - visitante\n      VISITOR_Q1: jogo.visitor_q1 ?? null,\n      VISITOR_Q2: jogo.visitor_q2 ?? null,\n      VISITOR_Q3: jogo.visitor_q3 ?? null,\n      VISITOR_Q4: jogo.visitor_q4 ?? null,\n\n      // Overtime - visitante\n      VISITOR_OT1: jogo.visitor_ot1 ?? null,\n      VISITOR_OT2: jogo.visitor_ot2 ?? null,\n      VISITOR_OT3: jogo.visitor_ot3 ?? null,\n\n      // Informações durante o jogo\n      HOME_TIMEOUTS_REMAINING: jogo.home_timeouts_remaining ?? null,\n      VISITOR_TIMEOUTS_REMAINING: jogo.visitor_timeouts_remaining ?? null,\n\n      HOME_IN_BONUS: jogo.home_in_bonus ?? null,\n      VISITOR_IN_BONUS: jogo.visitor_in_bonus ?? null,\n\n      // NBA In-Season Tournament\n      IST_STAGE: jogo.ist_stage ?? null\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        -224
+      ],
+      "id": "35453f0a-f95c-4ac4-be2e-d4e438cf060c",
+      "name": "Code in JavaScript3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft SQL1": {
+      "main": [
+        [
+          {
+            "node": "Update",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Insert",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Update": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

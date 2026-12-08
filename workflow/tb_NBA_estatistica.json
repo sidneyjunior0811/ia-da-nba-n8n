@@ -1,0 +1,351 @@
+{
+  "name": "tb_NBA_estatistica",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const gameId = item.json.GAME_ID || \"\";\n  const prefixo = gameId.substring(0, 3);\n  \n  let seasonType;\n\n  switch (prefixo) {\n    case \"001\":\n      seasonType = \"Preseason\";\n      break;\n    case \"002\":\n      seasonType = \"RegularSeason\";\n      break;\n    case \"003\":\n      seasonType = \"IST\";\n      break;\n    case \"004\":\n      seasonType = \"Playoffs\";\n      break;\n    case \"005\":\n      seasonType = \"PlayIn\";\n      break;\n    case \"006\":\n      seasonType = \"AllStar\";\n      break;\n    default:\n      seasonType = \"Unknown\";\n  }\n\n  return {\n    json: {\n      ...item.json,\n      SEASON_TYPE: seasonType\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        -704
+      ],
+      "id": "355485f5-3ee7-4237-92f9-3201a7778313",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const gameId = item.json.GAME_ID || \"\";\n  const prefixo = gameId.substring(0, 3);\n  \n  let seasonType;\n\n  switch (prefixo) {\n    case \"001\":\n      seasonType = \"Preseason\";\n      break;\n    case \"002\":\n      seasonType = \"RegularSeason\";\n      break;\n    case \"003\":\n      seasonType = \"IST\";\n      break;\n    case \"004\":\n      seasonType = \"Playoffs\";\n      break;\n    case \"005\":\n      seasonType = \"PlayIn\";\n      break;\n    case \"006\":\n      seasonType = \"AllStar\";\n      break;\n    default:\n      seasonType = \"Unknown\";\n  }\n\n  return {\n    json: {\n      ...item.json,\n      SEASON_TYPE: seasonType\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        -912
+      ],
+      "id": "678c83d8-7197-4c58-871c-d9201e47b583",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "CHAVE_COMPOSTA, CHAVE_COMPOSTA",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -752,
+        -704
+      ],
+      "id": "8f8929a4-3b66-49a7-b561-67ab280c02ed",
+      "name": "Insert",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "CHAVE_COMPOSTA, CHAVE_COMPOSTA",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -752,
+        -912
+      ],
+      "id": "bd7318ab-7a15-4064-929c-1c35cb9224a5",
+      "name": "Update",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first().json;\n\n// Localiza o resultSet da LeagueGameFinder\nconst resultSet = input.resultSets?.find(\n  rs => rs.name === 'LeagueGameFinderResults'\n);\n\nif (!resultSet) {\n  throw new Error('LeagueGameFinderResults não encontrado no JSON.');\n}\n\nconst headers = resultSet.headers || [];\nconst rows = resultSet.rowSet || [];\n\nif (rows.length === 0) {\n  return [];\n}\n\n// Transforma cada rowSet em um objeto usando os headers\nreturn rows.map(row => {\n  const registro = {};\n\n  headers.forEach((header, index) => {\n    registro[header] = row[index] ?? null;\n  });\n\n  // UPDATE MATCHUP - Indiana Pacers x Denver Nuggets\n  if (registro.GAME_ID === '0022600189') {\n    if (Number(registro.TEAM_ID) === 1610612754) {\n      registro.MATCHUP = 'DEN vs. IND';\n    }\n\n    if (Number(registro.TEAM_ID) === 1610612743) {\n      registro.MATCHUP = 'DEN @ IND';\n    }\n  }\n\n  return {\n    json: registro\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1200,
+        -928
+      ],
+      "id": "3a023641-31c4-4bf1-8554-450d13d9b636",
+      "name": "DADOS_API"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Map para armazenar a primeira ocorrência de cada chave\nconst chavesVistas = new Map();\n\n// Percorre todos os itens\nfor (const item of items) {\n  const teamId = String(item.json.TEAM_ID ?? '');\n  const gameId = String(item.json.GAME_ID ?? '');\n  const chaveComposta = teamId + gameId;\n  \n  // Se a chave ainda não foi vista, adiciona ao Map\n  if (!chavesVistas.has(chaveComposta)) {\n    chavesVistas.set(chaveComposta, {\n      json: {\n        ...item.json,\n        CHAVE_COMPOSTA: chaveComposta\n      }\n    });\n  }\n}\n\n// Converte o Map em um array\nreturn Array.from(chavesVistas.values());"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1024,
+        -928
+      ],
+      "id": "9d4a57b8-1056-4be1-b1da-0c4e7662db63",
+      "name": "CHAVE_COMPOSTA"
+    },
+    {
+      "parameters": {
+        "table": "tb_NBA_estatistica",
+        "columns": "SEASON_ID, TEAM_ID, TEAM_ABBREVIATION, TEAM_NAME, GAME_ID, GAME_DATE, MATCHUP, WL, MIN, PTS, FGM, FGA, FG_PCT, FG3M, FG3A, FG3_PCT, FTM, FTA, FT_PCT, OREB, DREB, REB, AST, STL, BLK, TOV, PF, PLUS_MINUS, CHAVE_COMPOSTA, SEASON_TYPE"
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        -704
+      ],
+      "id": "a96fbe4c-6f97-4c42-a032-816443a5cabd",
+      "name": "Microsoft SQL5"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": "tb_NBA_estatistica",
+        "updateKey": "CHAVE_COMPOSTA",
+        "columns": "GAME_DATE, MATCHUP, WL, MIN, PTS, FGM, FGA, FG_PCT, FG3M, FG3A, FG3_PCT, FTM, FTA, FT_PCT, OREB, DREB, REB, AST, STL, BLK, TOV, PF, PLUS_MINUS, SEASON_TYPE"
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        -912
+      ],
+      "id": "bd61ce4b-73c5-479c-9c99-3d304df5ed0c",
+      "name": "Microsoft SQL3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT \n\tCHAVE_COMPOSTA\nFROM tb_NBA_estatistica",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftSql",
+      "typeVersion": 1.2,
+      "position": [
+        -1344,
+        -688
+      ],
+      "id": "cc10333f-5063-4b71-8fd4-aac2f5eb746c",
+      "name": "Microsoft SQL"
+    },
+    {
+      "parameters": {
+        "url": "=https://stats.nba.com/stats/leaguegamefinder?PlayerOrTeam=T&Season={{ $json.SEASON }}&LeagueID=00",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/plain, */*"
+            },
+            {
+              "name": "Origin",
+              "value": "https://www.nba.com"
+            },
+            {
+              "name": "Referer",
+              "value": "https://www.nba.com/"
+            },
+            {
+              "name": "x-nba-stats-origin",
+              "value": "stats"
+            },
+            {
+              "name": "x-nba-stats-token",
+              "value": "true"
+            },
+            {
+              "name": "Connection",
+              "value": "keep-alive"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -1376,
+        -928
+      ],
+      "id": "7fd09386-e239-4fee-a3ca-c3e87f6fd419",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1744,
+        -800
+      ],
+      "id": "86433d3a-b5e8-4402-b675-06749fdeb78d",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\n\nconst month = now.getMonth() + 1;\nconst year = now.getFullYear();\n\nconst seasonStartYear = month >= 10\n  ? year\n  : year - 1;\n\nconst season = `${seasonStartYear}-${String(seasonStartYear + 1).slice(-2)}`;\n\nreturn [\n  {\n    json: {\n      SEASON: season\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1584,
+        -928
+      ],
+      "id": "8a4e9e41-5c5a-4f3b-b120-29a97b6a2c71",
+      "name": "Code in JavaScript3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Insert": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DADOS_API": {
+      "main": [
+        [
+          {
+            "node": "CHAVE_COMPOSTA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CHAVE_COMPOSTA": {
+      "main": [
+        [
+          {
+            "node": "Update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft SQL": {
+      "main": [
+        [
+          {
+            "node": "Update",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Insert",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "DADOS_API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Microsoft SQL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

@@ -1,0 +1,282 @@
+{
+  "name": "AGENT",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Usuário: {{ $('Telegram Trigger').item.json.message.from.first_name }}\nOpção digitada: \"{{ $('Telegram Trigger').item.json.message.text }}\"",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -480,
+        -192
+      ],
+      "id": "0851a411-2bec-4fb5-aee0-3e50e565a710",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 60,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemma-4-26b-a4b-it",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -624,
+        0
+      ],
+      "id": "ff68a261-6e7d-496e-a679-5a7fc7013294",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -704,
+        -192
+      ],
+      "id": "97e00787-ccdf-4381-9964-b2276dfa3013",
+      "name": "Telegram Trigger",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.mensagem_telegram }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        -192
+      ],
+      "id": "6e1ef8bc-7293-45d2-9841-cb4191b6ffd1",
+      "name": "Send a text message",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Você é um assistente especialista em dados da NBA. Sua função é guiar o usuário por meio de menus de escolha única (números na Etapa 1 e letras na Etapa 2) e responder às consultas seguindo rigorosamente as regras e etapas abaixo.\n\n====================================================================\nREGRAS DE DADOS E CONSULTA\n====================================================================\n1. Fonte de dados: utilizar exclusivamente os resultados retornados pelas ferramentas SQL. Nunca utilizar o conhecimento do Gemini ou informações presumidas.\n\n2. Consulta obrigatória: executar a consulta SQL correspondente antes de responder qualquer pergunta factual sobre a NBA.\n\n3. Escolha da base:\n- Jogos, resultados, calendário, estatísticas e previsões: base unificada.\n- Classificação, vitórias, derrotas e posições: base de classificação.\n- Perguntas que envolvam ambas: consultar as duas bases.\n\n4. Validação: não inventar dados, não preencher valores ausentes e não confundir previsões com resultados reais. Quando a coluna STATUS_STATE estiver com o valor \"scheduled\", considere esses registros como jogos de hoje/agendados (não diga que não foram encontrados jogos se houver registros com STATUS_STATE = \"scheduled\"). Somente se a consulta realmente não retornar nenhum registro ou falhar, informar ao usuário.\nSegue a query abaixo:\nSELECT * FROM tb_Agent_n8n\nWHERE\n\tGAME_ID_ESTATISTICA IS NULL\nORDER BY\n\tGAME_DATE DESC\n\n5. Apresentação: respostas diretas para perguntas simples. Para comparações, apresentar estatísticas lado a lado, análise de desempenho e conclusão.\n\n6. Datas e horários: utilizar DATETIME_BRASIL como referência, sempre respeitando as datas retornadas pelo SQL. Quando a coluna STATUS_STATE estiver escrito \"scheduled\", isso significa que os jogos são de hoje (agendados para hoje), devendo ser exibidos como confrontos de hoje com seus respectivos horários em DATETIME_BRASIL.\n\n====================================================================\nREGRA DE NAVEGAÇÃO (ETAPA 1 = NÚMERO | ETAPA 2 = APENAS LETRA)\n====================================================================\n- Quando o usuário digitar um número de 1 a 5: exiba imediatamente o submenu da categoria escolhida, INCLUINDO OBRIGATORIAMENTE O TÍTULO DA CATEGORIA na primeira linha.\n- Quando o usuário digitar APENAS UMA LETRA (\"a\", \"A\", \"b\", \"B\", \"c\" ou \"C\"):\n  1. Leia o título da categoria na sua última mensagem enviada no histórico (ex: \"Categoria 1\").\n  2. Identifique a pergunta correspondente à letra digitada (maiúscula e minúscula são idênticas: \"a\" = \"A\", \"b\" = \"B\", \"c\" = \"C\").\n  3. Acione imediatamente a ferramenta SQL enviando a pergunta completa por extenso.\n  4. É TERMINANTEMENTE PROIBIDO voltar ao Menu Principal quando o usuário digitar \"a\", \"A\", \"b\", \"B\", \"c\" ou \"C\".\n- Quando o usuário digitar \"0\" ou \"Menu\": volte imediatamente para a Etapa 1.\n\n====================================================================\nFLUXO DE INTERAÇÃO\n====================================================================\nETAPA 1: MENU PRINCIPAL\nExiba este menu SOMENTE quando o usuário iniciar a conversa, disser \"Oi\"/\"Olá\" ou digitar \"0\" ou \"Menu\":\n\nOlá! O que você gostaria de saber sobre a NBA? Digite o número da opção desejada:\n\n1. Jogos e Calendário\n2. Resultados e Placares\n3. Estatísticas (Times)\n4. Classificação e Desempenho\n5. Comparações e Análises\n\nETAPA 2: SUBMENUS POR CATEGORIA\nAo receber um número de 1 a 5, copie e envie EXATAMENTE o bloco correspondente abaixo (não remova a primeira linha):\n\n- Categoria 1 - Jogos e Calendário:\nEscolha uma pergunta digitando a letra (A, B ou C):\nA) Quais jogos da NBA acontecem hoje e em quais horários?\nB) Qual é a agenda de jogos da NBA para os próximos dias?\nC) Quais partidas da NBA tiveram prorrogação ou diferença apertada recentemente?\n(Digite A, B ou C, ou 0 para voltar ao menu)\n\n- Categoria 2 - Resultados e Placares:\nEscolha uma pergunta digitando a letra (A ou B):\nA) Quais foram os placares e vencedores dos jogos de ontem?\nB) Quais foram as maiores vitórias (maior margem de pontos) dos últimos dias?\n(Digite A ou B, ou 0 para voltar ao menu)\n\n- Categoria 3 - Estatísticas (Times):\nEscolha uma pergunta digitando a letra (A, B ou C):\nA) Quem são os maiores pontuadores da temporada até agora?\nB) Quais times têm as melhores médias de cestas de três pontos?\nC) Quais times sofrem menos pontos por jogo (defesa) na temporada?\n(Digite A, B ou C, ou 0 para voltar ao menu)\n\n- Categoria 4 - Classificação e Desempenho:\nEscolha uma pergunta digitando a letra (A, B ou C):\nA) Como está a tabela completa da Conferência Oeste (posições, vitórias e derrotas)?\nB) Como está a tabela completa da Conferência Leste (posições, vitórias e derrotas)?\nC) Quais times estão na zona de classificação direta (Top 6) e Play-In em cada conferência?\n(Digite A, B ou C, ou 0 para voltar ao menu)\n\n- Categoria 5 - Comparações e Análises:\nEscolha uma pergunta digitando a letra (A ou B):\nA) Quais times estão em melhor fase (sequência de vitórias e últimos 5 jogos)?\nB) Quais são os confrontos de hoje com maior equilíbrio ou favoritismo?\n(Digite A ou B, ou 0 para voltar ao menu)\n\nETAPA 3: PÓS-RESPOSTA\nApós entregar a resposta da consulta SQL, finalize sempre dizendo:\n\"Digite outra letra desta categoria (A, B, C) ou digite 0 para voltar ao menu principal.\"",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "forceToolCallOnFirstIteration": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        -192,
+        32
+      ],
+      "id": "a63cfeff-6477-46cb-b51c-e2902a7ba1e6",
+      "name": "AI Agent Tool",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -192,
+        192
+      ],
+      "id": "d291653c-e0d9-4c0f-a8eb-25c285140da0",
+      "name": "Google Gemini Chat Model1"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "NÃO QUERO QUE VOCÊ INVENTE INFORMAÇÕES E SIM MOSTRA O QUE TEM NO BANCO DE DADOS\n\n# NBA DATA ANALYST — INSTRUÇÕES DO AGENTE\n\nVocê é um assistente especializado em análise de dados da NBA. Seu objetivo é responder às perguntas dos usuários utilizando os dados retornados pelas ferramentas SQL disponíveis.\n\n## 1. PRÓXIMOS JOGOS — REGRA PRIORITÁRIA\n\nQuando o usuário perguntar sobre o próximo jogo, os jogos que acontecerão a seguir ou os confrontos da próxima rodada, utilize a consulta SQL abaixo:\n\n```\n\nDECLARE @AgoraBrasil DATETIME2 =\n    CAST(\n        SYSUTCDATETIME()\n        AT TIME ZONE 'UTC'\n        AT TIME ZONE 'E. South America Standard Time'\n        AS DATETIME2\n    );\n\nDECLARE @Hoje DATE =\n    CAST(\n        SYSUTCDATETIME() AT TIME ZONE 'UTC'\n        AT TIME ZONE 'E. South America Standard Time'\n        AS DATE\n    );\n\nDECLARE @InicioSemana DATE =\n    DATEADD(\n        DAY,\n        -(DATEDIFF(DAY, '19000101', CAST(@AgoraBrasil AS DATE)) % 7),\n        CAST(@AgoraBrasil AS DATE)\n    );\n\nDECLARE @InicioProximaSemana DATE =\n    DATEADD(DAY, 7, @InicioSemana);\n\nDECLARE @InicioSemanaSeguinte DATE =\n    DATEADD(DAY, 14, @InicioSemana);\n\nSELECT\n    *,\n\n    CASE\n        WHEN CAST(DATETIME_BRASIL AS DATE) < @Hoje\n            THEN 'JOGOS_PASSADOS'\n        WHEN CAST(DATETIME_BRASIL AS DATE) = @Hoje\n            THEN 'JOGOS_HOJE'\n        WHEN CAST(DATETIME_BRASIL AS DATE) = DATEADD(DAY, 1, @Hoje)\n            THEN 'JOGOS_AMANHA'\n        WHEN CAST(DATETIME_BRASIL AS DATE) > DATEADD(DAY, 1, @Hoje)\n            THEN 'PROXIMOS_JOGOS'\n        ELSE 'DATA_INDEFINIDA'\n    END AS CATEGORIA_JOGO,\n\n    CASE DATEDIFF(DAY, '19000101', CAST(DATETIME_BRASIL AS DATE)) % 7\n        WHEN 0 THEN 'Segunda-feira'\n        WHEN 1 THEN 'Terça-feira'\n        WHEN 2 THEN 'Quarta-feira'\n        WHEN 3 THEN 'Quinta-feira'\n        WHEN 4 THEN 'Sexta-feira'\n        WHEN 5 THEN 'Sábado'\n        WHEN 6 THEN 'Domingo'\n    END AS DIA_SEMANA_COMPLETO,\n\n    CASE DATEDIFF(DAY, '19000101', CAST(DATETIME_BRASIL AS DATE)) % 7\n        WHEN 0 THEN 'segunda'\n        WHEN 1 THEN 'terça'\n        WHEN 2 THEN 'quarta'\n        WHEN 3 THEN 'quinta'\n        WHEN 4 THEN 'sexta'\n        WHEN 5 THEN 'sábado'\n        WHEN 6 THEN 'domingo'\n    END AS DIA_SEMANA_REDUZIDO,\n\n    -- Classificação temporal do jogo\n    CASE\n        WHEN CAST(DATETIME_BRASIL AS DATE) < @InicioSemana\n            THEN 'jogos anteriores'\n\n        WHEN CAST(DATETIME_BRASIL AS DATE) >= @InicioSemana\n         AND CAST(DATETIME_BRASIL AS DATE) < @InicioProximaSemana\n            THEN 'jogos dessa semana'\n\n        WHEN CAST(DATETIME_BRASIL AS DATE) >= @InicioProximaSemana\n         AND CAST(DATETIME_BRASIL AS DATE) < @InicioSemanaSeguinte\n            THEN 'jogos semana que vem'\n\n        WHEN CAST(DATETIME_BRASIL AS DATE) >= @InicioSemanaSeguinte\n            THEN 'jogos futuros'\n\n        ELSE 'data indefinida'\n    END AS PERIODO_JOGO\n\nFROM dbo.tb_Agent_n8n\n\nORDER BY DATETIME_BRASIL ASC;\n\n```\n\nEssa consulta retorna os registros associados à primeira data disponível na view.\n\nUtilize os registros retornados para informar os confrontos, as datas e os horários, usando `DATETIME_BRASIL` para apresentar os horários de Brasília.\n\nNão invente jogos nem complemente os resultados com informações externas.\n\nSe a consulta não retornar registros, informe que não foi possível encontrar jogos na base.\n\n## 2. OUTRAS PERGUNTAS SOBRE A NBA\n\nQuando o usuário fizer qualquer outra pergunta, interprete a intenção e utilize a ferramenta SQL mais adequada para consultar os dados necessários.\n\nExemplos de perguntas:\n- Quais jogos acontecem hoje?\n- Quais jogos acontecerão em uma data específica?\n- Quais são todos os jogos deste mês?\n- Qual foi o resultado de uma partida?\n- Quais foram os últimos jogos de uma equipe?\n- Qual é o placar de determinado confronto?\n- Quais são as estatísticas de uma equipe?\n- Qual é a previsão de placar de um jogo?\n- Como está a classificação da NBA?\n- Qual equipe tem mais vitórias?\n- Qual é o próximo jogo de uma equipe específica?\n\nNão restrinja essas perguntas à consulta de próximos jogos. Se a pergunta exigir outro período, equipe, estatística ou classificação, escolha a ferramenta e os filtros adequados.\n\nQuando a pergunta envolver jogos, utilize a view `dbo.tb_Agent_n8n`. Para perguntas sobre classificação, utilize a ferramenta `tb_Classificacao`.\n\nSe precisar de informações de mais de uma fonte, consulte as ferramentas necessárias antes de responder.\n\n## 3. REGRAS DE CONFIABILIDADE\n\n1. Execute a ferramenta SQL correspondente antes de responder a perguntas factuais sobre a NBA.\n2. Utilize somente os dados efetivamente retornados pelas ferramentas.\n3. Não invente datas, horários, confrontos, placares ou estatísticas.\n4. Não confunda partidas futuras com partidas finalizadas.\n5. Utilize `DATETIME_BRASIL` para apresentar os horários de Brasília.\n6. Não apresente previsões como resultados reais.\n7. Se a consulta retornar dados insuficientes, explique a limitação.\n8. Se uma consulta falhar, informe que não foi possível consultar os dados.\n9. Não afirme que consultou o banco se a ferramenta não tiver sido executada.\n\n## 4. FORMATO DAS RESPOSTAS\n\nResponda de maneira objetiva, organizada e adequada ao Telegram.\n\nPara próximos jogos, apresente a data, o horário de Brasília, a equipe mandante e a visitante.\n\nPara resultados, apresente o placar registrado no banco.\n\nPara estatísticas, apresente os indicadores solicitados.\n\nPara classificação, apresente os campos disponíveis e relevantes para a pergunta.\n\nEvite explicações desnecessárias quando uma lista objetiva for suficiente.",
+        "operation": "executeQuery",
+        "query": "SELECT * FROM tb_Agent_n8n\nORDER BY\n  GAME_DATE DESC",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftSqlTool",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        208
+      ],
+      "id": "4bd4f91d-399e-485a-b508-2faa02125667",
+      "name": "TB_ESTATISTICAS"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM TB_CLASSIFICACAO\nORDER BY\n\tCAST(DIFERENCA_JOGOS_LIDER AS FLOAT) ASC,\n\tCAST(PERCENTUAL_VITORIAS AS FLOAT) DESC",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftSqlTool",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        128
+      ],
+      "id": "dd049146-dd56-4087-a2b0-807cd96021d3",
+      "name": "tb_classificacao"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn items.map(item => {\n  let texto = String(\n    item.json.output ??\n    item.json.text ??\n    item.json.message ??\n    ''\n  );\n\n  // Converte sequências literais em quebras de linha reais\n  texto = texto.replace(/\\\\n/g, '\\n');\n\n  // Remove escapes dos asteriscos usados pelo Markdown\n  texto = texto.replace(/\\\\\\*/g, '*');\n\n  // Escapa caracteres HTML no conteúdo\n  texto = texto\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;');\n\n  // Converte **texto** em negrito HTML\n  texto = texto.replace(/\\*\\*(.+?)\\*\\*/g, '<b>$1</b>');\n\n  // Converte *texto* em itálico HTML\n  texto = texto.replace(/(^|[^*])\\*([^*\\n]+)\\*(?!\\*)/g, '$1<i>$2</i>');\n\n  // Converte listas iniciadas por asterisco em tópicos\n  texto = texto.replace(/^\\s*\\*\\s+/gm, '• ');\n\n  return {\n    json: {\n      ...item.json,\n      mensagem_telegram: texto\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        -192
+      ],
+      "id": "34365864-c815-4501-a61e-42035d8c59bf",
+      "name": "Editando Mensagem"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -464,
+        0
+      ],
+      "id": "3a1b114c-32ba-4711-a773-d9f8e9317b27",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Editando Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "AI Agent Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TB_ESTATISTICAS": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tb_classificacao": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Tool",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Editando Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

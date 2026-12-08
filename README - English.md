@@ -137,8 +137,23 @@ The Power BI dashboard provides an overview of NBA games, predictions, results, 
 
 The AI Agent allows users to interact with NBA data through Telegram, using Google Gemini and SQL Server.
 
-## n8n Workflow Automation
+## n8n Workflows
 
-Automated workflows handle NBA data collection, processing, and database updates.
+The following screenshots show the automation workflows developed with n8n for NBA data collection, processing, database integration, and the Telegram AI Agent.
+
+### TB_DADOS_JOGOS
+![TB_DADOS_JOGOS](docs/images/n8n_images/TB_DADOS_JOGOS.png)
+
+### TB_JOGOS_HOJE
+![TB_JOGOS_HOJE](docs/images/n8n_images/TB_JOGOS_HOJE.png)
+
+### TB_NBA_ESTATISTICA
+![TB_NBA_ESTATISTICA](docs/images/n8n_images/TB_NBA_ESTATISTICA.png)
+
+### TB_CLASSIFICACAO
+![TB_CLASSIFICACAO](docs/images/n8n_images/TB_CLASSIFICACAO.png)
+
+### AI Agent
+![AI Agent](docs/images/n8n_images/AGENT.png)
 
 

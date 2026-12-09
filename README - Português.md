@@ -14,33 +14,8 @@ O projeto está estruturado em três componentes principais:
 
 ## Arquitetura
 
-```text
-Fontes de Dados da NBA
-          |
-          v
-      Workflows n8n
-          |
-          v
-       SQL Server
-          |
-          +----------------------+
-          |                      |
-          v                      v
- Machine Learning             Power BI
- Python + XGBoost             Dashboard
-          |                      |
-          v                      |
- Previsão de Placares            |
-          |                      |
-          +----------+-----------+
-                     |
-                     v
-                  AI Agent
-               Google Gemini
-                     |
-                     v
-                  Telegram
-```
+<img width="525" height="596" alt="image" src="https://github.com/user-attachments/assets/12ffd47a-fefe-4e79-968e-50eec858e5e6" />
+
 
 ## 1. Automação de Dados — n8n
 

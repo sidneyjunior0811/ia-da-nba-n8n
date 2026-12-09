@@ -141,6 +141,16 @@ Assista à demonstração do agente de IA da NBA funcionando pelo Telegram, inte
 
 ## Workflows n8n
 
+Este diretório contém os arquivos JSON dos workflows desenvolvidos no n8n para o projeto da NBA.
+
+- [AGENT](./workflow/AGENT.json)
+- [TB_DADOS_JOGOS](./workflow/TB_DADOS_JOGOS.json)
+- [TB_NBA_ESTATISTICA](./workflow/tb_NBA_estatistica.json)
+- [TB_CLASSIFICACAO](./workflow/tb_classificacao.json)
+- [TB_JOGOS_HOJE](./workflow/tb_jogos_hoje.json)
+
+## Workflows n8n
+
 As imagens abaixo apresentam os workflows de automação desenvolvidos com n8n para coleta e processamento de dados da NBA, integração com o banco de dados e funcionamento do Agente de IA no Telegram.
 
 ### TB_DADOS_JOGOS

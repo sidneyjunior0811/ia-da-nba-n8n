@@ -135,11 +135,7 @@ The Power BI dashboard provides an overview of NBA games, predictions, results, 
 
 ## Telegram AI Agent
 
-The AI Agent allows users to interact with NBA data through Telegram, using Google Gemini and SQL Server.
-
-# n8n Workflows
-
-This directory contains the JSON files of the n8n workflows developed for the NBA project.
+[The AI Agent allows users to interact with NBA data through Telegram, using Google Gemini and SQL Server.](https://youtube.com/shorts/jnVzSEef4MM)
 
 ## n8n Workflows
 

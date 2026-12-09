@@ -141,13 +141,16 @@ The AI Agent allows users to interact with NBA data through Telegram, using Goog
 
 This directory contains the JSON files of the n8n workflows developed for the NBA project.
 
-## Available Workflows
+## n8n Workflows
 
-- [AGENT](./AGENT.json)
-- [TB_DADOS_JOGOS](./TB_DADOS_JOGOS.json)
-- [TB_NBA_ESTATISTICA](./tb_NBA_estatistica.json)
-- [TB_CLASSIFICACAO](./tb_classificacao.json)
-- [TB_JOGOS_HOJE](./tb_jogos_hoje.json)
+This directory contains the JSON files of the n8n workflows developed for the NBA project.
+
+- [AGENT](./workflow/AGENT.json)
+- [TB_DADOS_JOGOS](./workflow/TB_DADOS_JOGOS.json)
+- [TB_NBA_ESTATISTICA](./workflow/tb_NBA_estatistica.json)
+- [TB_CLASSIFICACAO](./workflow/tb_classificacao.json)
+- [TB_JOGOS_HOJE](./workflow/tb_jogos_hoje.json)
+
 
 ## n8n Workflows
 

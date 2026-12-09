@@ -14,33 +14,8 @@ The solution is built around three main components:
 
 ## Architecture
 
-```text
-NBA Data Sources
-       |
-       v
-   n8n Workflows
-       |
-       v
-   SQL Server
-       |
-       +----------------------+
-       |                      |
-       v                      v
-Machine Learning          Power BI
-Python + XGBoost          Dashboard
-       |                      |
-       v                      |
-Score Predictions            |
-       |                      |
-       +----------+-----------+
-                  |
-                  v
-              AI Agent
-           Google Gemini
-                  |
-                  v
-               Telegram
-```
+<img width="525" height="596" alt="image" src="https://github.com/user-attachments/assets/c20a04f7-dace-4052-aba8-75c2b8243ef7" />
+
 
 ## 1. Data Automation — n8n
 
